@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وبلاگ تولد</title>
+<style>
+:root{--a:#ff6fae;--bg:#1b1030;--ov:.45;--ft:system-ui;--fb:system-ui}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.9 var(--fb),Tahoma,sans-serif}
+h1,h2{font-family:var(--ft),Tahoma,sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+#bgl{position:fixed;inset:0;background:center/cover;z-index:-1}
+#bgl:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--ov))}
+#en{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#en h1{font-size:clamp(32px,9vw,64px);line-height:1.3}
+#go{background:var(--a);color:#fff;border:0;border-radius:40px;padding:12px 36px;font-size:20px;box-shadow:0 0 0 6px rgba(255,255,255,.15)}
+#en small{opacity:.7}
+#hd{min-height:320px;background:center/cover;display:flex;align-items:flex-end;padding:20px;border-bottom:4px solid var(--a)}
+#hd h2{font-size:clamp(24px,6vw,40px);text-shadow:0 2px 8px #0008}
+main{max-width:640px;margin:0 auto;padding:16px 16px 90px}
+.po{background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border-radius:14px;padding:16px;margin-bottom:16px;border-right:4px solid var(--a)}
+.po h3{margin:0;font-family:var(--ft),Tahoma}
+.po small{opacity:.65}
+.po img{max-width:100%;border-radius:8px;margin-top:8px}
+.po p{white-space:pre-wrap;margin:8px 0 0}
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;gap:6px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(10,5,25,.85);backdrop-filter:blur(8px)}
+#bar button{background:none;border:0;color:#fff;font-size:22px}
+#bar span{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pn{position:fixed;z-index:9;left:0;right:0;bottom:0;height:58vh;overflow:auto;background:#fffffff2;color:#222;padding:12px;font-size:14px;line-height:1.6;box-shadow:0 -4px 20px #0006}
+#pn label{display:block;margin:6px 0}
+#pn input:not([type=checkbox]):not([type=range]):not([type=color]),#pn textarea,#pn select{display:block;width:100%;padding:6px;border:1px solid #bbb;border-radius:6px;font:inherit}
+#pn details{border:1px solid #ddd;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+#pn summary{font-weight:bold;cursor:pointer}
+#pn button{padding:5px 10px;border:1px solid #888;border-radius:6px;background:#eee;margin:2px}
+#pn .c{border:1px dashed #aaa;border-radius:8px;padding:8px;margin:6px 0}
+#pn .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+
+.sd{display:flex;gap:12px;align-items:flex-start}.sd img{width:40%;margin-top:8px}.sd p{flex:1}
+#pn .sr{display:flex;gap:6px;margin-bottom:6px}#pn .sr input{width:80px!important}
+.ad #site{padding-bottom:62vh}
+@media(min-width:800px){#pn{top:0;right:auto;width:360px;height:auto}.ad #site{padding:0 0 70px 360px}}
+#pn.min{height:44px;overflow:hidden}
+@media(min-width:800px){#pn.min{height:auto}}
+</style>
+</head>
+<body>
+<div id="bgl"></div>
+<div id="en"></div>
+<div id="site" hidden>
+  <header id="hd"></header>
+  <main id="posts"></main>
+  </div>
+<div id="bar" hidden></div>
+<aside id="pn" hidden></aside>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sy=o=>o&&(o.f||o.z)?` style="${o.f?`font-family:'f_${o.f}',Tahoma,sans-serif;`:''}${o.z?`font-size:${o.z}px`:''}"`:'';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const D={title:'تولدت مبارک 🎂',sub:'یه هدیه‌ی کوچیک از طرف من',enter:'برای شنیدن آهنگ، وارد شو',btn:'ورود 💌',hd:'وبلاگ تولد',hdImg:'',bg:'',ov:.45,ac:'#ff6fae',bc:'#1b1030',ft:'',fb:'',hh:320,st:{},
+posts:[{id:'p1',t:'سلام!',d:'امروز',x:'اینجا می‌تونی متن تبریکت رو بنویسی.',img:''}],songs:[],fonts:[]};
+let S=structuredClone(D),P={s:null,b:{}},U={},ci=0;
+
+/* ---------- storage (IndexedDB) ---------- */
+const db=new Promise(r=>{const q=indexedDB.open('bd',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result)});
+const io=async(m,f)=>{const d=await db;return new Promise(r=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q&&q.result)})};
+const get=k=>io('readonly',s=>s.get(k)),put=(k,v)=>io('readwrite',s=>s.put(v,k)),del=k=>io('readwrite',s=>s.delete(k));
+const save=()=>put('S',S);
+const add=async f=>{const id=uid();await put('b:'+id,f);return id};
+const blob=async id=>await get('b:'+id)||(P.b[id]&&await(await fetch(P.b[id])).blob());
+const url=async id=>{if(!id)return'';if(U[id])return U[id];const b=await blob(id);return b?U[id]=URL.createObjectURL(b):''};
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+
+/* ---------- public site ---------- */
+const FL={};
+async function fonts(){for(const f of S.fonts){if(FL[f.id])continue;FL[f.id]=1;try{const x=new FontFace('f_'+f.id,`url(${await url(f.id)})`);document.fonts.add(await x.load())}catch{}}}
+async function r(){
+  const R=document.documentElement.style;
+  R.setProperty('--a',S.ac);R.setProperty('--bg',S.bc);R.setProperty('--ov',S.ov);
+  await fonts();
+  R.setProperty('--ft',S.ft?`'f_${S.ft}'`:'system-ui');
+  R.setProperty('--fb',S.fb?`'f_${S.fb}'`:'system-ui');
+  $('#bgl').style.backgroundImage=S.bg?`url(${await url(S.bg)})`:'none';
+  $('#en').innerHTML=`<h1${sy(S.st.title)}>${esc(S.title)}</h1><p${sy(S.st.sub)}>${esc(S.sub)}</p><button id="go" data-act="go"${sy(S.st.btn)}>${esc(S.btn)}</button><small${sy(S.st.enter)}>${esc(S.enter)}</small>`;
+  const hi=S.hdImg?await url(S.hdImg):'';
+  $('#hd').style.backgroundImage=hi?`url(${hi})`:'none';
+  $('#hd').innerHTML=`<h2${sy(S.st.hd)}>${esc(S.hd)}</h2>`;
+  const ps=await Promise.all(S.posts.map(async p=>{
+    const h=`<h3${sy(p.s?.t)}>${esc(p.t)}</h3><small${sy(p.s?.d)}>${esc(p.d)}</small>`,x=`<p${sy(p.s?.x)}>${esc(p.x)}</p>`,i=p.img?`<img src="${await url(p.img)}" alt="">`:'',w=p.ip||'bot';
+    const b=!i?h+x:w=='top'?i+h+x:w=='mid'?h+i+x:w=='r'?h+`<div class="sd">${i}${x}</div>`:w=='l'?h+`<div class="sd">${x}${i}</div>`:h+x+i;
+    return `<article class="po">${b}</article>`}));
+  $('#posts').innerHTML=ps.join('');
+  $('#hd').style.minHeight=S.hh+'px';
+}
+
+/* ---------- music ---------- */
+const A=new Audio();
+async function ply(i){if(!S.songs.length)return;ci=(i+S.songs.length)%S.songs.length;A.src=await url(S.songs[ci].id);A.play().catch(()=>{});pl()}
+A.onended=()=>ply(ci+1);A.onplay=A.onpause=()=>pl();
+function pl(){const b=$('#bar'),n=S.songs.length;b.hidden=!n;b.innerHTML=n?`<button data-act="pv">⏮</button><button data-act="pp">${A.paused?'▶':'⏸'}</button><button data-act="nx">⏭</button><span>${esc(S.songs[ci]?.name)}</span>`:''}
+
+/* ---------- admin ---------- */
+const pn=$('#pn');
+const stl=(o,a)=>`<div class="sr"><select ${a} data-w="f"><option value="">فونت پیش‌فرض</option>${S.fonts.map(q=>`<option value="${q.id}" ${o?.f==q.id?'selected':''}>${esc(q.name)}</option>`).join('')}</select><input type="number" min="8" max="150" placeholder="سایز" ${a} data-w="z" value="${o?.z||''}"></div>`;
+const f=(k,l,t='text')=>`<label>${l}<input data-k="${k}" type="${t}" value="${esc(S[k])}"></label>${['title','sub','btn','enter','hd'].includes(k)?stl(S.st[k],`data-sk="${k}"`):''}`;
+const up=(k,l)=>`<label>${l}<input type="file" accept="image/*" data-up="${k}"></label>${S[k]?`<button data-rm="${k}">حذف تصویر</button>`:''}`;
+const sel=(k,l)=>`<label>${l}<select data-k="${k}"><option value="">پیش‌فرض</option>${S.fonts.map(o=>`<option value="${o.id}" ${S[k]==o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`;
+function pn_(){
+  pn.innerHTML=`<div class="t"><b>پنل مدیریت (پیش‌نمایش زنده)</b><span><button data-act="tg">⇅</button><button data-act="out">خروج</button></span></div>
+<details open><summary>صفحه‌ی ورودی و ظاهر</summary>
+${f('title','عنوان صفحه‌ی ورودی')}${f('sub','متن زیر عنوان')}${f('btn','متن دکمه‌ی ورود')}${f('enter','متن کوچیک پایین دکمه')}
+${up('bg','عکس پس‌زمینه')}
+<label>تیرگی روی عکس<input type="range" data-k="ov" min="0" max=".9" step=".05" value="${S.ov}"></label>
+<label>رنگ تأکید <input type="color" data-k="ac" value="${S.ac}"></label>
+<label>رنگ پس‌زمینه <input type="color" data-k="bc" value="${S.bc}"></label>
+</details>
+<details><summary>هدر</summary>${f('hd','متن هدر')}<label>ارتفاع هدر<input type="range" data-k="hh" min="100" max="700" step="10" value="${S.hh}"></label>${up('hdImg','عکس هدر')}</details>
+<details><summary>نوشته‌ها (وبلاگ)</summary>
+<button data-act="ap">+ نوشته‌ی جدید</button>
+${S.posts.map(p=>`<div class="c" data-p="${p.id}"><input data-pf="t" placeholder="عنوان" value="${esc(p.t)}">${stl(p.s?.t,'data-sk="t"')}<input data-pf="d" placeholder="تاریخ" value="${esc(p.d)}">${stl(p.s?.d,'data-sk="d"')}<textarea data-pf="x" rows="4" placeholder="متن">${esc(p.x)}</textarea>${stl(p.s?.x,'data-sk="x"')}<label>عکس<input type="file" accept="image/*" data-pimg="1"></label><label>جای عکس<select data-pf="ip">${[['bot','پایین متن'],['top','بالای نوشته'],['mid','بین عنوان و متن'],['r','کنار متن (عکس سمت راست)'],['l','کنار متن (عکس سمت چپ)']].map(([v,n])=>`<option value="${v}" ${(p.ip||'bot')==v?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="dp">حذف نوشته</button></div>`).join('')}</details>
+<details><summary>آهنگ‌ها</summary>
+<label>آپلود آهنگ (چندتا هم می‌شه)<input type="file" accept="audio/*" multiple data-songs="1"></label>
+${S.songs.map((s,i)=>`<div>${esc(s.name)} <button data-act="ds" data-i="${i}">حذف</button></div>`).join('')}</details>
+<details><summary>فونت‌ها</summary>
+<label>آپلود فونت (ttf / otf / woff / woff2)<input type="file" accept=".ttf,.otf,.woff,.woff2" multiple data-fonts="1"></label>
+${S.fonts.map((s,i)=>`<div>${esc(s.name)} <button data-act="df" data-i="${i}">حذف</button></div>`).join('')}
+${sel('ft','فونت عنوان‌ها')}${sel('fb','فونت متن')}</details>
+<details><summary>انتشار و رمز</summary>
+<button data-act="exp">دانلود data.json برای انتشار</button>
+<button data-act="reset">بازگشت به نسخه‌ی منتشرشده</button>
+<button data-act="pw">تغییر رمز</button></details>`;
+}
+pn.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.k)S[d.k]=t.type=='range'?+t.value:t.type=='checkbox'?t.checked:t.value;
+  else if(d.pf)S.posts.find(p=>p.id==t.closest('[data-p]').dataset.p)[d.pf]=t.value;
+  else if(d.w){const c=t.closest('[data-p]'),b=c?(S.posts.find(p=>p.id==c.dataset.p).s??={}):S.st;(b[d.sk]??={})[d.w]=d.w=='z'?+t.value||0:t.value}
+  else return;save();r()});
+pn.addEventListener('change',async e=>{const t=e.target,d=t.dataset,fs=[...t.files||[]];if(!fs.length)return;
+  const nm=f=>f.name.replace(/\.[^.]+$/,'');
+  if(d.up)S[d.up]=await add(fs[0]);
+  else if(d.pimg)S.posts.find(p=>p.id==t.closest('[data-p]').dataset.p).img=await add(fs[0]);
+  else if(d.songs){for(const g of fs)S.songs.push({id:await add(g),name:nm(g)});pl()}
+  else if(d.fonts){for(const g of fs)S.fonts.push({id:await add(g),name:nm(g)})}
+  else return;
+  await save();pn_();r()});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act],[data-rm]');if(!t)return;const d=t.dataset,a=d.act;
+  if(d.rm){S[d.rm]='';await save();pn_();r();return}
+  if(a=='go'){$('#en').hidden=1;$('#site').hidden=0;ply(0)}
+  else if(a=='pv')ply(ci-1);else if(a=='nx')ply(ci+1);
+  else if(a=='pp'){A.src?(A.paused?A.play():A.pause()):ply(0)}
+  else if(a=='tg')pn.classList.toggle('min');
+  else if(a=='out'){location.hash='';location.reload()}
+  else if(a=='ap'){S.posts.unshift({id:uid(),t:'عنوان',d:'',x:'',img:''})}
+  else if(a=='dp'){const id=t.closest('[data-p]').dataset.p;S.posts=S.posts.filter(p=>p.id!=id)}
+  else if(a=='ds'){S.songs.splice(+d.i,1);ci=0;A.pause();A.removeAttribute('src');pl()}
+  else if(a=='df'){const o=S.fonts.splice(+d.i,1)[0];if(S.ft==o.id)S.ft='';if(S.fb==o.id)S.fb='';[S.st,...S.posts.map(p=>p.s||{})].forEach(g=>Object.values(g).forEach(v=>{if(v.f==o.id)v.f=''}))}
+  else if(a=='reset'){if(confirm('همه‌ی تغییرات این مرورگر پاک بشه؟')){await del('S');location.reload()}return}
+  else if(a=='pw'){const p=prompt('رمز جدید:');if(p)await put('ph',await hash(p));return}
+  else if(a=='exp'){await exp();return}
+  else return;
+  await save();pn_();r()});
+async function exp(){
+  const ids=[S.bg,S.hdImg,...S.posts.map(p=>p.img),...S.songs.map(s=>s.id),...S.fonts.map(s=>s.id)].filter(Boolean),b={};
+  for(const id of ids){const bl=await blob(id);if(bl)b[id]=await new Promise(r=>{const g=new FileReader();g.onload=()=>r(g.result);g.readAsDataURL(bl)})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s:S,b})],{type:'application/json'}));a.download='data.json';a.click();
+}
+async function route(){
+  if(location.hash!='#admin')return;
+  const h=await get('ph'),p=prompt(h?'رمز مدیریت:':'برای پنل مدیریت یه رمز بساز:');
+  if(!p){location.hash='';return}
+  const x=await hash(p);
+  if(!h)await put('ph',x);else if(x!=h){alert('رمز اشتباهه');location.hash='';return}
+  document.body.classList.add('ad');$('#en').hidden=1;$('#site').hidden=0;pn.hidden=0;pn_();
+}
+
+/* ---------- init ---------- */
+(async()=>{
+  try{P=await(await fetch('data.json')).json()}catch{}
+  S={...D,...(await get('S')||P.s||{})};
+  await r();pl();route();
+})();
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
